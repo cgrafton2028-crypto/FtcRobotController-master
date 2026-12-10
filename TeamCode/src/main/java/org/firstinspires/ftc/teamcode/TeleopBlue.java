@@ -56,6 +56,8 @@ public class TeleopBlue extends LinearOpMode {
         boolean OnOffShooter = false;
         boolean autoAiming = false;
         boolean turretdirection = true;
+        boolean autoaimingtoggle = true;
+        boolean autoaimingavailability = true;
 //        true means forward
         //Modes
         //Numbers
@@ -86,19 +88,19 @@ public class TeleopBlue extends LinearOpMode {
             ApplyInputToMotors(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, LFront, RFront, LBack, RBack);
             //LimeLight3A Uses
             LLResult result = limelight.getLatestResult();
-            if (result != null) {
+            if (result != null && autoaimingavailability) {
                 if (result.isValid()) {
                     //Goes through all the Tags
                     for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
                         int tagId = tag.getFiducialId();
                         //Checks if the tag is not the Obelisk
-                        if (tagId != 38 && tagId != 39 && tagId != 40 && tagId != 41 && tagId != 42 && tagId != 43 && tagId != 44 && tagId != 45) {
+                        if (tagId == 38 || tagId == 39 || tagId == 40 || tagId == 41 || tagId == 42 || tagId == 43 || tagId == 44 || tagId == 45) {
                             double x = result.getTx();//Tag X Position
                             double a = result.getTa();//Tag Area
                             autoAiming = true;
                             //Auto Aiming Code
                             if (autoAiming) {
-                                if (turretposition > 0.4 || turretposition < -0.4) {
+                                if (turretposition > 0.4 && turretposition < -0.4) {
                                     if (turretdirection) {
                                         turret.setDirection(DcMotor.Direction.REVERSE);
                                         turretdirection = false;
@@ -119,19 +121,24 @@ public class TeleopBlue extends LinearOpMode {
                             velocity = 1325 - ((195 * a) - 30);
                         }
                     }
+                } else if (!result.isValid()) {
+                    //Stops if there is no April Tag
+                    autoAiming = false;
                 }
             }
-            else if (autoAiming) {
-                //Stops if there is no April Tag
-                TurretStop(turret);
+
+            if (autoaimingavailability && gamepad2.b && autoaimingtoggle) {
+                autoaimingavailability = false;
                 autoAiming = false;
+                autoaimingtoggle = false;
+            } else if (!autoaimingavailability && gamepad2.b && autoaimingtoggle) {
+                autoaimingavailability = true;
+                autoAiming = true;
+                autoaimingtoggle = false;
+            } else{
+                autoaimingtoggle = true;
             }
 
-            if (autoAiming && gamepad2.b) {
-                autoAiming = false;
-            } else if (!autoAiming && gamepad2.b) {
-                autoAiming = true;
-            }
                 if (turretdirection) {
                     if (gamepad2.dpad_left) {
                         turret.setPower(-0.4);
