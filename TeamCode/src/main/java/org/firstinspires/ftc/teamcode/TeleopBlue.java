@@ -57,7 +57,6 @@ public class TeleopBlue extends LinearOpMode {
         boolean autoAiming = false;
         boolean turretdirection = true;
 //        true means forward
-        int turretposition = turret.getCurrentPosition();
         //Modes
         //Numbers
         double velocity = 1000;
@@ -73,9 +72,10 @@ public class TeleopBlue extends LinearOpMode {
         //PIDF Coefficients
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
         //Do turret PIDF Later
-        Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
         //Opmode rules
         while (opModeIsActive()) {
+            int turretposition = turret.getCurrentPosition();
+//            Color Sensor Variables
             int r = ballreader.red();
             int g = ballreader.green();
             int b = ballreader.blue();
@@ -218,9 +218,9 @@ public class TeleopBlue extends LinearOpMode {
                 telemetry.addData("Velocity: ", velocity);
                 telemetry.addData("Shooter On: ", shooterOn);
                 telemetry.addData("Turret Position", turretposition);
-                telemetry.addData("r", r);
-                telemetry.addData("g", g);
-                telemetry.addData("b", b);
+                telemetry.addData("rpercent", rPercent);
+                telemetry.addData("bpercent", bPercent);
+                telemetry.addData("gpercent", gPercent);
                 telemetry.update();
 
         }

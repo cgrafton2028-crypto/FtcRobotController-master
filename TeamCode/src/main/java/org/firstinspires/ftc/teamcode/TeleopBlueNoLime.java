@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -26,10 +27,12 @@ public class TeleopBlueNoLime extends LinearOpMode {
     private DcMotor Transfer;
 
     private Servo Backboard;
+    private RevColorSensorV3 ballreader;
 
     @Override
     public void runOpMode() throws InterruptedException {
         //References to Electronics
+        ballreader = hardwareMap.get(RevColorSensorV3.class, "ballreader");
         //Servos
         Backboard = hardwareMap.get(Servo.class, "JohnServo");
         //Motors
@@ -56,7 +59,7 @@ public class TeleopBlueNoLime extends LinearOpMode {
         //Modes
         String driveMode = "FAST";
         //Numbers
-        double velocity = 1600;
+        double velocity = 1000;
         //Setup for Electronics
         //Motors
         LFront.setDirection(DcMotor.Direction.FORWARD);
@@ -68,21 +71,19 @@ public class TeleopBlueNoLime extends LinearOpMode {
         //PIDF Coefficients
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
         //Do turret PIDF Later
-//        turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients());
-        Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
         //Opmode rules
         while (opModeIsActive()) {
             ApplyInputToMotors(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, LFront, RFront, LBack, RBack);
 
             {
-                //Manual Flywheel speed just in case ;)
-                if (gamepad2.dpad_up) {
-                    velocity = 1000;
-                } else if (gamepad2.dpad_down) {
-                    velocity = 500;
-                } else {
-                    velocity = 750;
-                }
+                int r = ballreader.red();
+                int g = ballreader.green();
+                int b = ballreader.blue();
+                int rgb = r+g+b;
+                double rPercent = (double) r /rgb;
+                double gPercent = (double) g /rgb;
+                double bPercent = (double) b /rgb;
+
 
                 if (gamepad2.dpad_left) {
                     turret.setPower(-0.4);
@@ -92,11 +93,17 @@ public class TeleopBlueNoLime extends LinearOpMode {
                     turret.setPower(0);
                 }
 
-//                JohnServo controls
-                if (gamepad2.right_trigger != 0) {
-                    Backboard.setPosition(1);
-                } else {
+//                Backboard controls
+                if (gamepad2.right_trigger != 0 || rPercent > 0.4 && rPercent < 0.55 || bPercent > 0.67 && bPercent < 0.69) {
                     Backboard.setPosition(0);
+                    if (!autoAiming){
+                        velocity = 1250;
+                    }
+                } else if (gamepad2.right_trigger == 0 || gPercent > 0.28 && gPercent < 0.33) {
+                    Backboard.setPosition(0.35);
+                    if (!autoAiming) {
+                        velocity = 1000;
+                    }
                 }
 
 //            //Shooter On Off
@@ -110,6 +117,7 @@ public class TeleopBlueNoLime extends LinearOpMode {
                         OnOffShooter = true;
                     }
                 }
+
                 //Intake
                 if (gamepad1.right_trigger > 0) {
                     intake.setPower(1);
@@ -131,17 +139,6 @@ public class TeleopBlueNoLime extends LinearOpMode {
                     Transfer.setPower(0);
                 }
 
-
-                //Change Drive Mode
-
-                //Apply Powers
-                //Applies power to the shooter
-                if (shooterOn) {
-                    Shooter.setVelocity(velocity);
-                }
-
-                //Turn off shooter
-
                 //Applies power to the shooter
                 if (shooterOn) {
                     Shooter.setVelocity(velocity);
@@ -156,11 +153,11 @@ public class TeleopBlueNoLime extends LinearOpMode {
 
 
                 //Telemetry
-                //Shooter
                 telemetry.addData("Velocity: ", velocity);
                 telemetry.addData("Shooter On: ", shooterOn);
-                //Drive Mode
-                telemetry.addData("Drive Mode: ", driveMode);
+                telemetry.addData("rpercent", rPercent);
+                telemetry.addData("bpercent", bPercent);
+                telemetry.addData("gpercent", gPercent);
                 telemetry.update();
             }
         }
@@ -172,10 +169,6 @@ public class TeleopBlueNoLime extends LinearOpMode {
         // Deleted this line which was previously "double Rx, String;" 2 indents forward
         {
             //Inputs
-//            if (driveMode.equals("SLOW")) {
-//                Ly = Ly * .5;
-//                Lx = Lx * .5;
-//            }
             //Computing Powers
             double LeftFrontWheel = Ly - Lx - Rx;
             double RightFrontWheel = Ly + Lx + Rx;
@@ -188,26 +181,6 @@ public class TeleopBlueNoLime extends LinearOpMode {
             LBack.setPower(LeftBackWheel);
             RBack.setPower(RightBackWheel);
         }
-    }
-
-    //Turn turret right
-    public static void TurretRight(DcMotorEx turret) {
-        double power = .35;
-        //Applying Power the turret
-        turret.setPower(power);
-    }
-
-    //Turn turret left
-    public static void TurretLeft(DcMotorEx turret) {
-        double power = .35;
-        //Applying Power the turret
-        turret.setPower(-power);
-    }
-
-    //Stop turret
-    public static void TurretStop(DcMotorEx turret) {
-        //Applying Power the turret
-        turret.setPower(0);
     }
 }
 
