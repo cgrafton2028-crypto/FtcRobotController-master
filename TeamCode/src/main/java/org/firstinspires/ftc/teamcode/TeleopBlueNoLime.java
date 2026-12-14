@@ -32,9 +32,9 @@ public class TeleopBlueNoLime extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         //References to Electronics
-        ballreader = hardwareMap.get(RevColorSensorV3.class, "ballreader");
+//        ballreader = hardwareMap.get(RevColorSensorV3.class, "ballreader");
         //Servos
-        Backboard = hardwareMap.get(Servo.class, "JohnServo");
+        Backboard = hardwareMap.get(Servo.class, "Backboard");
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
         LFront = hardwareMap.get(DcMotor.class, "leftfront");
@@ -76,13 +76,13 @@ public class TeleopBlueNoLime extends LinearOpMode {
             ApplyInputToMotors(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, LFront, RFront, LBack, RBack);
 
             {
-                int r = ballreader.red();
-                int g = ballreader.green();
-                int b = ballreader.blue();
-                int rgb = r+g+b;
-                double rPercent = (double) r /rgb;
-                double gPercent = (double) g /rgb;
-                double bPercent = (double) b /rgb;
+//                int r = ballreader.red();
+//                int g = ballreader.green();
+//                int b = ballreader.blue();
+//                int rgb = r+g+b;
+//                double rPercent = (double) r /rgb;
+//                double gPercent = (double) g /rgb;
+//                double bPercent = (double) b /rgb;
 
 
                 if (gamepad2.dpad_left) {
@@ -94,12 +94,14 @@ public class TeleopBlueNoLime extends LinearOpMode {
                 }
 
 //                Backboard controls
-                if (gamepad2.right_trigger != 0 || rPercent > 0.4 && rPercent < 0.55 || bPercent > 0.67 && bPercent < 0.69) {
+                if (gamepad2.right_trigger != 0){ //|| rPercent > 0.4 && rPercent < 0.55 || bPercent > 0.67 && bPercent < 0.69
+
                     Backboard.setPosition(0);
                     if (!autoAiming){
                         velocity = 1250;
                     }
-                } else if (gamepad2.right_trigger == 0 || gPercent > 0.28 && gPercent < 0.33) {
+                } else if (gamepad2.right_trigger == 0 ){// || gPercent > 0.28 && gPercent < 0.33
+
                     Backboard.setPosition(0.35);
                     if (!autoAiming) {
                         velocity = 1000;
@@ -155,9 +157,9 @@ public class TeleopBlueNoLime extends LinearOpMode {
                 //Telemetry
                 telemetry.addData("Velocity: ", velocity);
                 telemetry.addData("Shooter On: ", shooterOn);
-                telemetry.addData("rpercent", rPercent);
-                telemetry.addData("bpercent", bPercent);
-                telemetry.addData("gpercent", gPercent);
+//                telemetry.addData("rpercent", rPercent);
+//                telemetry.addData("bpercent", bPercent);
+//                telemetry.addData("gpercent", gPercent);
                 telemetry.update();
             }
         }

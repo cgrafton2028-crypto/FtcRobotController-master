@@ -58,6 +58,7 @@ public class TeleopBlue extends LinearOpMode {
         boolean turretdirection = true;
         boolean autoaimingtoggle = true;
         boolean autoaimingavailability = true;
+        boolean turrettoggle = true;
 //        true means forward
         //Modes
         //Numbers
@@ -100,30 +101,34 @@ public class TeleopBlue extends LinearOpMode {
                             autoAiming = true;
                             //Auto Aiming Code
                             if (autoAiming) {
-                                if (turretposition > 0.4 && turretposition < -0.4) {
-                                    if (turretdirection) {
+                                if (turretposition < 0.4 && turretposition > -0.4) {
+                                    if (turretdirection && turrettoggle) {
                                         turret.setDirection(DcMotor.Direction.REVERSE);
                                         turretdirection = false;
-                                    } else if (!turretdirection) {
+                                        turrettoggle = false;
+                                    } else if (!turretdirection && turrettoggle) {
                                         turret.setDirection(DcMotorSimple.Direction.FORWARD);
                                         turretdirection = true;
+                                        turrettoggle = false;
+                                    } else {
+                                        turrettoggle = true;
                                     }
                                 } else if (x > 1.1) {
                                     TurretLeft(turret);
                                 } else if (x < -1.1) {
                                     TurretRight(turret);
-                                } else {
+                                } else if (x > -0.5 && x < 0.5){
                                     TurretStop(turret);
                                     autoAiming = false;
                                 }
                             }
 //                            Auto-Velocity Code
                             velocity = 1325 - ((195 * a) - 30);
+                        } else {
+                            //Stops if there is no April Tag
+                            autoAiming = false;
                         }
                     }
-                } else if (!result.isValid()) {
-                    //Stops if there is no April Tag
-                    autoAiming = false;
                 }
             }
 
